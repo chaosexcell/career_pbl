@@ -1,0 +1,497 @@
+
+<h2 class="sr-only">생성형 AI 활용 초등 진로 설계 PBL 수업 시뮬레이터 — 8차시 체험형 학습 도구</h2>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.sim-wrap { padding: 1rem 0; }
+.progress-bar-wrap { background: var(--color-background-secondary); border-radius: 999px; height: 8px; margin-bottom: 1.5rem; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: #1D9E75; border-radius: 999px; transition: width 0.4s ease; }
+.step-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.step-tab { font-size: 12px; padding: 4px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: 999px; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.2s; }
+.step-tab.active { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+.step-tab.done { background: #E1F5EE; color: #0F6E56; border-color: #5DCAA5; }
+.step-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+.step-badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; flex-shrink: 0; }
+.step-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+.step-sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+.section-label { font-size: 12px; color: var(--color-text-tertiary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.activity-area { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; margin-bottom: 1rem; }
+.data-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+.data-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.data-card:hover { border-color: #5DCAA5; }
+.data-card.selected { border: 2px solid #1D9E75; background: #E1F5EE; }
+.data-card .dc-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.data-card .dc-val { font-size: 18px; font-weight: 500; color: #0F6E56; }
+.data-card .dc-unit { font-size: 10px; color: var(--color-text-tertiary); }
+.chart-area { position: relative; height: 160px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px; overflow: hidden; }
+.bar-group { display: flex; align-items: flex-end; gap: 8px; height: 100%; padding-bottom: 24px; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+.bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.5s ease; min-height: 4px; }
+.bar-lbl { font-size: 10px; color: var(--color-text-secondary); text-align: center; line-height: 1.2; }
+.bar-val { font-size: 10px; color: var(--color-text-tertiary); }
+.prompt-input { width: 100%; padding: 10px 12px; font-size: 14px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); resize: none; font-family: var(--font-sans); min-height: 80px; }
+.prompt-input:focus { outline: none; border-color: #1D9E75; }
+.prompt-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.p-tag { font-size: 12px; padding: 4px 10px; background: #E1F5EE; color: #0F6E56; border-radius: 999px; cursor: pointer; border: 0.5px solid #5DCAA5; }
+.p-tag:hover { background: #9FE1CB; }
+.chatbot-area { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); overflow: hidden; }
+.chatbot-header { background: #1D9E75; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+.chatbot-header span { color: #fff; font-size: 14px; font-weight: 500; }
+.chat-messages { background: var(--color-background-secondary); padding: 12px; min-height: 120px; max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 80%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+.msg.bot { background: var(--color-background-primary); color: var(--color-text-primary); align-self: flex-start; border: 0.5px solid var(--color-border-tertiary); }
+.msg.user { background: #1D9E75; color: #fff; align-self: flex-end; }
+.chat-input-row { display: flex; gap: 8px; padding: 10px; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); }
+.chat-input { flex: 1; padding: 8px 12px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); font-family: var(--font-sans); }
+.chat-input:focus { outline: none; border-color: #1D9E75; }
+.send-btn { padding: 8px 14px; background: #1D9E75; color: #fff; border: none; border-radius: var(--border-radius-md); cursor: pointer; font-size: 13px; }
+.send-btn:hover { background: #0F6E56; }
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+.nav-btn { padding: 8px 18px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); cursor: pointer; font-size: 14px; background: var(--color-background-primary); color: var(--color-text-primary); }
+.nav-btn:hover { background: var(--color-background-secondary); }
+.nav-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+.nav-btn.primary:hover { background: #0F6E56; }
+.roadmap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rm-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+.rm-card .rm-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 4px; }
+.rm-card .rm-val { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.complete-box { text-align: center; padding: 2rem 1rem; }
+.complete-icon { font-size: 48px; margin-bottom: 1rem; }
+.skill-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 1rem; }
+.skill-row { display: flex; align-items: center; gap: 10px; }
+.skill-name { font-size: 13px; color: var(--color-text-secondary); width: 100px; flex-shrink: 0; }
+.skill-track { flex: 1; background: var(--color-background-secondary); border-radius: 999px; height: 8px; overflow: hidden; }
+.skill-fill { height: 100%; border-radius: 999px; }
+.skill-pct { font-size: 12px; color: var(--color-text-tertiary); width: 32px; text-align: right; }
+.ethics-list { display: flex; flex-direction: column; gap: 8px; }
+.eth-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; }
+.eth-check { width: 20px; height: 20px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.eth-check.checked { background: #1D9E75; border-color: #1D9E75; }
+.eth-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+.tag-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.subj-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+</style>
+
+<div class="sim-wrap">
+  <div style="margin-bottom: 1rem;">
+    <p style="font-size: 13px; color: var(--color-text-secondary); margin-bottom: 4px)">AI 프롬프트와 데이터로 네비게이션하는 나의 미래 직업</p>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+      <span style="font-size: 12px; color: var(--color-text-tertiary);" id="progress-text">1/8 차시</span>
+      <span style="font-size: 12px; color: #1D9E75;" id="progress-pct">12%</span>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width: 12%"></div></div>
+  </div>
+
+  <div class="step-tabs" id="step-tabs"></div>
+  <div id="step-content"></div>
+</div>
+
+<script>
+const steps = [
+  {
+    title: "미래 직업 세계 탐색",
+    sub: "사회 · 창의적 체험활동",
+    color: "#E1F5EE", textColor: "#0F6E56", borderColor: "#5DCAA5",
+    icon: "ti-world",
+    phase: "도입 · 문제 인식",
+    sessions: "1~2차시",
+    subjects: ["사회", "창체(진로)"],
+    content: "intro"
+  },
+  {
+    title: "공공 데이터 탐색",
+    sub: "수학 · 사회",
+    color: "#E6F1FB", textColor: "#185FA5", borderColor: "#85B7EB",
+    icon: "ti-database",
+    phase: "탐구 · 자료 수집",
+    sessions: "3차시",
+    subjects: ["수학", "사회"],
+    content: "data"
+  },
+  {
+    title: "데이터 시각화",
+    sub: "수학 · 정보",
+    color: "#EEEDFE", textColor: "#534AB7", borderColor: "#AFA9EC",
+    icon: "ti-chart-bar",
+    phase: "탐구 · 자료 분석",
+    sessions: "4~5차시",
+    subjects: ["수학", "정보"],
+    content: "chart"
+  },
+  {
+    title: "AI 프롬프트 작성",
+    sub: "국어 · 정보",
+    color: "#FAEEDA", textColor: "#854F0B", borderColor: "#EF9F27",
+    icon: "ti-message-2",
+    phase: "탐구 · AI 활용",
+    sessions: "5차시",
+    subjects: ["국어", "정보"],
+    content: "prompt"
+  },
+  {
+    title: "진로 챗봇 설계",
+    sub: "실과 · 정보",
+    color: "#FAECE7", textColor: "#993C1D", borderColor: "#F0997B",
+    icon: "ti-robot",
+    phase: "해결 · 산출물 제작",
+    sessions: "6~7차시",
+    subjects: ["실과", "정보"],
+    content: "chatbot"
+  },
+  {
+    title: "AI 윤리 점검",
+    sub: "도덕",
+    color: "#EAF3DE", textColor: "#3B6D11", borderColor: "#97C459",
+    icon: "ti-shield-check",
+    phase: "해결 · AI 윤리",
+    sessions: "7차시",
+    subjects: ["도덕"],
+    content: "ethics"
+  },
+  {
+    title: "진로 로드맵 작성",
+    sub: "국어 · 창체",
+    color: "#FBEAF0", textColor: "#993556", borderColor: "#ED93B1",
+    icon: "ti-map",
+    phase: "공유 · 성찰",
+    sessions: "8차시",
+    subjects: ["국어", "창체"],
+    content: "roadmap"
+  },
+  {
+    title: "발표회 · 성찰",
+    sub: "전 교과 융합",
+    color: "#F1EFE8", textColor: "#5F5E5A", borderColor: "#B4B2A9",
+    icon: "ti-presentation",
+    phase: "공유 · 발표",
+    sessions: "8차시",
+    subjects: ["전 교과"],
+    content: "complete"
+  }
+];
+
+let current = 0;
+const userAnswers = {};
+
+function renderTabs() {
+  const wrap = document.getElementById('step-tabs');
+  wrap.innerHTML = '';
+  steps.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'step-tab' + (i === current ? ' active' : (i < current ? ' done' : ''));
+    btn.textContent = (i+1) + '차시';
+    btn.onclick = () => { current = i; render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function updateProgress() {
+  const pct = Math.round(((current + 1) / steps.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = (current+1) + '/8 차시';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function subjectTags(subjects) {
+  return subjects.map(s => `<span class="subj-tag" style="background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary);">${s}</span>`).join('');
+}
+
+function navButtons(canPrev, canNext, nextLabel) {
+  return `<div class="nav-row">
+    <button class="nav-btn" onclick="goStep(-1)" ${!canPrev ? 'disabled style="opacity:0.4"' : ''}>← 이전</button>
+    <button class="nav-btn primary" onclick="goStep(1)">${nextLabel || '다음 차시 →'}</button>
+  </div>`;
+}
+
+const jobData = [
+  { label: "AI 엔지니어", val: 38, unit: "만 명 수요 예측" },
+  { label: "데이터 분석가", val: 31, unit: "만 명 수요 예측" },
+  { label: "의료 AI 전문가", val: 24, unit: "만 명 수요 예측" },
+  { label: "콘텐츠 크리에이터", val: 19, unit: "만 명 수요 예측" },
+  { label: "환경 설계사", val: 15, unit: "만 명 수요 예측" },
+  { label: "사이버 보안 전문가", val: 28, unit: "만 명 수요 예측" },
+];
+
+let selectedJob = null;
+let selectedBar = null;
+let chatMessages = [{ role: 'bot', text: '안녕! 나는 진로 상담 챗봇이야. 어떤 직업이 궁금해? 😊' }];
+let ethicsChecked = {};
+
+const ethicsItems = [
+  "AI가 제시한 정보가 최신 데이터를 기반으로 하는지 확인했나요?",
+  "AI의 답변을 무조건 믿지 않고 다른 자료와 비교해 보았나요?",
+  "개인 정보(이름, 학교 등)를 AI에 입력하지 않았나요?",
+  "AI가 만든 진로 정보가 나의 꿈과 적성에 맞는지 스스로 판단했나요?",
+  "AI 활용 과정에서 친구의 의견을 존중하고 협력했나요?",
+];
+
+function renderContent(step) {
+  const s = steps[step];
+  const headerHtml = `
+    <div class="step-card">
+      <div class="step-header">
+        <div class="step-badge" style="background:${s.color}; color:${s.textColor};">
+          <i class="ti ${s.icon}" aria-hidden="true" style="font-size:18px;"></i>
+        </div>
+        <div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-sub"><span style="color:${s.textColor}; font-size:11px; background:${s.color}; padding:2px 8px; border-radius:999px; margin-right:6px;">${s.phase}</span>${s.sessions} · ${s.sub}</div>
+        </div>
+      </div>
+      <div class="tag-strip">${subjectTags(s.subjects)}</div>
+    </div>`;
+
+  if (s.content === 'intro') return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">핵심 질문 만들기</div>
+      <div class="activity-area">
+        <p style="font-size:14px; color:var(--color-text-secondary); margin-bottom:12px;">2030년에는 어떤 직업이 사라지고, 어떤 직업이 새롭게 생겨날까요? 탐색해 보고 핵심 질문을 만들어 봐요.</p>
+        <div class="data-grid" style="grid-template-columns:1fr 1fr 1fr;">
+          <div class="data-card" onclick="selectJob(this, 'AI·로봇 전문가')"><div class="dc-label">떠오르는 직업</div><div style="font-size:22px;">🤖</div><div class="dc-unit">AI·로봇 전문가</div></div>
+          <div class="data-card" onclick="selectJob(this, '데이터 과학자')"><div class="dc-label">떠오르는 직업</div><div style="font-size:22px;">📊</div><div class="dc-unit">데이터 과학자</div></div>
+          <div class="data-card" onclick="selectJob(this, '기후 변화 전문가')"><div class="dc-label">미래 수요 직업</div><div style="font-size:22px;">🌱</div><div class="dc-unit">기후 변화 전문가</div></div>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="section-label">나의 핵심 질문</div>
+          <textarea class="prompt-input" placeholder="예) 나의 미래 직업은 어떤 데이터로 설계할 수 있을까?" id="core-q" style="min-height:60px;" onchange="userAnswers.coreQ=this.value">${userAnswers.coreQ||''}</textarea>
+        </div>
+      </div>
+      ${navButtons(false, true)}
+    </div>`;
+
+  if (s.content === 'data') return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">공공 데이터 포털 탐색 (워크넷 · KOSIS)</div>
+      <div class="activity-area">
+        <p style="font-size:13px; color:var(--color-text-secondary); margin-bottom:12px;">아래 미래 유망 직업 데이터 카드를 클릭하여 관심 직업을 선택해 보세요.</p>
+        <div class="data-grid">
+          ${jobData.map((j,i) => `<div class="data-card" id="jcard${i}" onclick="pickJob(${i})">
+            <div class="dc-label">${j.label}</div>
+            <div class="dc-val">${j.val}</div>
+            <div class="dc-unit">${j.unit}</div>
+          </div>`).join('')}
+        </div>
+        <div id="job-select-hint" style="font-size:13px; color:#1D9E75; margin-top:8px; min-height:20px;">${userAnswers.pickedJob ? '✓ 선택됨: ' + userAnswers.pickedJob : '직업 카드를 클릭해 선택하세요'}</div>
+      </div>
+      ${navButtons(true, true)}
+    </div>`;
+
+  if (s.content === 'chart') {
+    const maxVal = Math.max(...jobData.map(j=>j.val));
+    const bars = jobData.map((j,i) => {
+      const h = Math.round((j.val / maxVal) * 100);
+      const colors = ['#1D9E75','#185FA5','#534AB7','#BA7517','#993C1D','#3B6D11'];
+      return `<div class="bar-wrap">
+        <div class="bar-val" style="font-size:9px; color:var(--color-text-tertiary);">${j.val}만</div>
+        <div class="bar" style="height:${h}px; background:${colors[i%colors.length]};"></div>
+        <div class="bar-lbl">${j.label.replace(' ','\n')}</div>
+      </div>`;
+    }).join('');
+    return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">미래 유망 직업군 수요 예측 그래프</div>
+      <div class="chart-area"><div class="bar-group">${bars}</div></div>
+      <div style="margin-top:1rem;">
+        <div class="section-label">그래프 해석 기록</div>
+        <textarea class="prompt-input" placeholder="그래프를 보고 어떤 것을 발견했나요? 평균, 비율을 활용해 써 보세요." id="chart-note" style="min-height:60px;" onchange="userAnswers.chartNote=this.value">${userAnswers.chartNote||''}</textarea>
+      </div>
+      ${navButtons(true, true)}
+    </div>`;
+  }
+
+  if (s.content === 'prompt') return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">AI에게 좋은 질문(프롬프트) 만들기</div>
+      <div class="activity-area">
+        <p style="font-size:13px; color:var(--color-text-secondary); margin-bottom:10px;">아래 예시 태그를 눌러 프롬프트를 완성해 보세요!</p>
+        <div class="prompt-tags">
+          <span class="p-tag" onclick="addTag('나는 수학과 코딩을 좋아하는 초등학생이야.')">나의 특기</span>
+          <span class="p-tag" onclick="addTag('2035년 기준으로')">미래 시점</span>
+          <span class="p-tag" onclick="addTag('워크넷 데이터에 따르면')">데이터 출처</span>
+          <span class="p-tag" onclick="addTag('어떤 직업이 유망한지 알려줘.')">질문 유형</span>
+          <span class="p-tag" onclick="addTag('단계별로 설명해 줘.')">설명 방식</span>
+        </div>
+        <textarea class="prompt-input" id="prompt-box" placeholder="프롬프트를 직접 작성하거나 위 태그를 눌러 완성해 보세요." onchange="userAnswers.prompt=this.value">${userAnswers.prompt||''}</textarea>
+      </div>
+      ${navButtons(true, true)}
+    </div>`;
+
+  if (s.content === 'chatbot') return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">나만의 진로 상담 챗봇 체험</div>
+      <div class="chatbot-area">
+        <div class="chatbot-header"><i class="ti ti-robot" style="font-size:18px; color:#fff;" aria-hidden="true"></i><span id="bot-name">${userAnswers.botName || '진로 상담 챗봇'}</span></div>
+        <div class="chat-messages" id="chat-msgs">
+          ${chatMessages.map(m=>`<div class="msg ${m.role}">${m.text}</div>`).join('')}
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chat-in" placeholder="궁금한 직업을 물어봐요!" onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="send-btn" onclick="sendChat()">전송</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="section-label">챗봇 이름 정하기</div>
+        <input style="width:100%; padding:8px 12px; font-size:14px; border: 0.5px solid var(--color-border-secondary); border-radius:var(--border-radius-md); background:var(--color-background-secondary); color:var(--color-text-primary);" placeholder="챗봇 이름을 입력하세요" id="bot-name-in" value="${userAnswers.botName||''}" oninput="userAnswers.botName=this.value; document.getElementById('bot-name').textContent=this.value||'진로 상담 챗봇'">
+      </div>
+      ${navButtons(true, true)}
+    </div>`;
+
+  if (s.content === 'ethics') return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">AI 윤리 체크리스트</div>
+      <div class="ethics-list" id="ethics-list">
+        ${ethicsItems.map((item, i) => `
+          <div class="eth-item" onclick="toggleEthics(${i})">
+            <div class="eth-check ${ethicsChecked[i] ? 'checked' : ''}" id="eth${i}">
+              ${ethicsChecked[i] ? '<i class="ti ti-check" style="font-size:13px; color:#fff;" aria-hidden="true"></i>' : ''}
+            </div>
+            <div class="eth-text">${item}</div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:12px; padding:10px; background:var(--color-background-secondary); border-radius:var(--border-radius-md);">
+        <span style="font-size:13px; color:var(--color-text-secondary);">완료: </span>
+        <span style="font-size:14px; font-weight:500; color:#1D9E75;" id="ethics-count">${Object.values(ethicsChecked).filter(Boolean).length}</span>
+        <span style="font-size:13px; color:var(--color-text-secondary);">/${ethicsItems.length}개</span>
+      </div>
+      ${navButtons(true, true)}
+    </div>`;
+
+  if (s.content === 'roadmap') return headerHtml + `
+    <div class="step-card">
+      <div class="section-label">나의 미래 진로 로드맵</div>
+      <div class="roadmap-grid">
+        <div class="rm-card">
+          <div class="rm-label">관심 직업</div>
+          <input style="width:100%;border:none;background:transparent;font-size:14px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans);" placeholder="직업명 입력" id="rm-job" value="${userAnswers.rmJob||''}" oninput="userAnswers.rmJob=this.value">
+        </div>
+        <div class="rm-card">
+          <div class="rm-label">필요한 능력</div>
+          <input style="width:100%;border:none;background:transparent;font-size:14px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans);" placeholder="예) 코딩, 영어, 수학" id="rm-skill" value="${userAnswers.rmSkill||''}" oninput="userAnswers.rmSkill=this.value">
+        </div>
+        <div class="rm-card">
+          <div class="rm-label">단기 목표 (6개월)</div>
+          <input style="width:100%;border:none;background:transparent;font-size:14px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans);" placeholder="예) 스크래치 프로젝트 완성" id="rm-short" value="${userAnswers.rmShort||''}" oninput="userAnswers.rmShort=this.value">
+        </div>
+        <div class="rm-card">
+          <div class="rm-label">장기 목표 (10년)</div>
+          <input style="width:100%;border:none;background:transparent;font-size:14px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans);" placeholder="예) AI 전문가로 취업" id="rm-long" value="${userAnswers.rmLong||''}" oninput="userAnswers.rmLong=this.value">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="section-label">나에게 한마디</div>
+        <textarea class="prompt-input" placeholder="미래의 나에게 응원의 말을 써 보세요!" style="min-height:60px;" onchange="userAnswers.selfMsg=this.value">${userAnswers.selfMsg||''}</textarea>
+      </div>
+      ${navButtons(true, true, '발표회로 →')}
+    </div>`;
+
+  if (s.content === 'complete') {
+    const skillsData = [
+      { name: "AI 리터러시", pct: 85, color: "#1D9E75" },
+      { name: "데이터 분석", pct: 78, color: "#185FA5" },
+      { name: "창의적 문제해결", pct: 72, color: "#534AB7" },
+      { name: "디지털 윤리", pct: Object.values(ethicsChecked).filter(Boolean).length/ethicsItems.length*100|0 || 60, color: "#3B6D11" },
+      { name: "협력 역량", pct: 80, color: "#993556" },
+    ];
+    return headerHtml + `
+    <div class="step-card">
+      <div class="complete-box">
+        <div class="complete-icon">🎉</div>
+        <p style="font-size:18px; font-weight:500; color:var(--color-text-primary); margin-bottom:6px;">8차시 PBL 완료!</p>
+        <p style="font-size:13px; color:var(--color-text-secondary);">${userAnswers.rmJob ? '"' + userAnswers.rmJob + '"' + ' 진로를 향한 첫걸음을 내딛었어요.' : '나만의 미래 진로를 멋지게 설계했어요.'}</p>
+      </div>
+      <div class="section-label">성장한 역량</div>
+      <div class="skill-bars">
+        ${skillsData.map(sk => `
+          <div class="skill-row">
+            <div class="skill-name">${sk.name}</div>
+            <div class="skill-track"><div class="skill-fill" style="width:${sk.pct}%; background:${sk.color};"></div></div>
+            <div class="skill-pct">${sk.pct}%</div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:1.5rem; display:flex; gap:8px; justify-content:center;">
+        <button class="nav-btn" onclick="current=0; render();">처음부터 다시</button>
+        <button class="nav-btn primary" onclick="sendPrompt('이 PBL 수업 시뮬레이션을 바탕으로 실제 수업 지도안 초안을 작성해줘.')">수업 지도안 작성 ↗</button>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+function render() {
+  renderTabs();
+  updateProgress();
+  document.getElementById('step-content').innerHTML = renderContent(current);
+}
+
+function goStep(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < steps.length) { current = next; render(); }
+}
+
+function selectJob(el, name) {
+  document.querySelectorAll('.data-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  userAnswers.selectedJob = name;
+}
+
+function pickJob(i) {
+  document.querySelectorAll('.data-card').forEach((c,idx) => {
+    document.getElementById('jcard'+idx)?.classList.remove('selected');
+  });
+  document.getElementById('jcard'+i)?.classList.add('selected');
+  userAnswers.pickedJob = jobData[i].label;
+  const hint = document.getElementById('job-select-hint');
+  if (hint) hint.textContent = '✓ 선택됨: ' + jobData[i].label;
+}
+
+function addTag(text) {
+  const box = document.getElementById('prompt-box');
+  if (box) { box.value = (box.value ? box.value + ' ' : '') + text; userAnswers.prompt = box.value; }
+}
+
+const botReplies = {
+  'AI': ['AI 엔지니어는 2035년까지 약 38만 명의 수요가 예측돼! 수학, 코딩, 논리적 사고력이 중요해.', '인공지능 전문가가 되려면 파이썬 코딩부터 시작해 봐! 스크래치로 먼저 연습하면 좋아.'],
+  '데이터': ['데이터 분석가는 숫자를 이야기로 만드는 직업이야! 통계와 시각화 능력이 핵심이야.', 'KOSIS 데이터에 따르면 데이터 전문가 수요가 매년 15%씩 증가하고 있어!'],
+  '의료': ['의료 AI 전문가는 의학과 AI를 결합한 직업이야. 생명과학과 컴퓨터를 함께 공부하면 좋아.'],
+  '환경': ['환경 설계사는 친환경 도시를 만드는 직업이야. 과학, 사회, 미술 모두 필요해!'],
+  '진로': ['진로는 지금 당장 결정 안 해도 괜찮아! 좋아하는 것, 잘하는 것을 찾아가는 과정이야.'],
+  'default': ['좋은 질문이야! 더 알고 싶은 직업이 있으면 직업 이름을 알려줘.', '워크넷 데이터에 따르면 미래에는 AI, 환경, 의료 분야가 크게 성장할 것 같아!', '나의 특기와 관심사를 생각해 보면 진로 결정에 도움이 돼!']
+};
+
+function sendChat() {
+  const input = document.getElementById('chat-in');
+  if (!input || !input.value.trim()) return;
+  const userMsg = input.value.trim();
+  chatMessages.push({ role: 'user', text: userMsg });
+  let reply = botReplies.default[Math.floor(Math.random() * botReplies.default.length)];
+  for (const key of Object.keys(botReplies)) {
+    if (key !== 'default' && userMsg.includes(key)) {
+      const arr = botReplies[key];
+      reply = arr[Math.floor(Math.random() * arr.length)];
+      break;
+    }
+  }
+  setTimeout(() => {
+    chatMessages.push({ role: 'bot', text: reply });
+    const msgs = document.getElementById('chat-msgs');
+    if (msgs) { msgs.innerHTML = chatMessages.map(m=>`<div class="msg ${m.role}">${m.text}</div>`).join(''); msgs.scrollTop = msgs.scrollHeight; }
+  }, 600);
+  input.value = '';
+  const msgs = document.getElementById('chat-msgs');
+  if (msgs) { msgs.innerHTML = chatMessages.map(m=>`<div class="msg ${m.role}">${m.text}</div>`).join(''); msgs.scrollTop = msgs.scrollHeight; }
+}
+
+function toggleEthics(i) {
+  ethicsChecked[i] = !ethicsChecked[i];
+  const box = document.getElementById('eth'+i);
+  if (box) {
+    box.className = 'eth-check' + (ethicsChecked[i] ? ' checked' : '');
+    box.innerHTML = ethicsChecked[i] ? '<i class="ti ti-check" style="font-size:13px; color:#fff;" aria-hidden="true"></i>' : '';
+  }
+  const cnt = document.getElementById('ethics-count');
+  if (cnt) cnt.textContent = Object.values(ethicsChecked).filter(Boolean).length;
+}
+
+render();
+</script>
